@@ -8,32 +8,22 @@
 <title>Радар Пулково</title>
 <style>
 :root {
-  --bg:#07111f;
-  --panel:#101e30;
-  --panel2:#14253a;
-  --line:#263c56;
-  --text:#edf5ff;
-  --muted:#91a5bd;
-  --blue:#39a4ff;
-  --green:#35d5a0;
-  --orange:#ffb65c;
-  --red:#ff6677;
+  --bg:#07111f;--panel:#101e30;--panel2:#14253a;
+  --line:#263c56;--text:#edf5ff;--muted:#91a5bd;
+  --blue:#39a4ff;--green:#35d5a0;--orange:#ffb65c;--red:#ff6677;
 }
 *{box-sizing:border-box}
 body{
-  margin:0;
-  min-height:100vh;
+  margin:0;min-height:100vh;
   background:radial-gradient(ellipse at 50% -20%,#193b60 0%,var(--bg) 65%);
-  color:var(--text);
-  font-family:system-ui,-apple-system,Arial,sans-serif;
+  color:var(--text);font-family:system-ui,-apple-system,Arial,sans-serif;
 }
 button,input{font:inherit}
 .app{max-width:950px;margin:auto;padding:20px 15px 50px}
 .header{display:flex;align-items:center;gap:13px;margin:10px 0 25px}
 .logo{
-  width:49px;height:49px;border-radius:15px;
-  display:grid;place-items:center;font-size:27px;
-  background:linear-gradient(145deg,#1d4e7c,#10243c);
+  width:49px;height:49px;border-radius:15px;display:grid;place-items:center;
+  font-size:27px;background:linear-gradient(145deg,#1d4e7c,#10243c);
   border:1px solid #37618a;
 }
 h1{font-size:23px;margin:0;letter-spacing:.3px}
@@ -44,9 +34,8 @@ h1{font-size:23px;margin:0;letter-spacing:.3px}
 }
 .panel{
   background:linear-gradient(145deg,#122238,#0e1a2a);
-  border:1px solid var(--line);border-radius:17px;
-  padding:17px;margin-bottom:15px;
-  box-shadow:0 12px 30px #0003;
+  border:1px solid var(--line);border-radius:17px;padding:17px;
+  margin-bottom:15px;box-shadow:0 12px 30px #0003;
 }
 .section-title{font-size:14px;font-weight:700;margin-bottom:15px}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:17px}
@@ -58,34 +47,40 @@ h1{font-size:23px;margin:0;letter-spacing:.3px}
 label{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 input{
-  width:100%;padding:13px;border-radius:11px;
-  background:#081523;border:1px solid #304762;
-  color:var(--text);outline:none;
+  width:100%;padding:13px;border-radius:11px;background:#081523;
+  border:1px solid #304762;color:var(--text);outline:none;
 }
 input:focus{border-color:var(--blue)}
 .search{
-  width:100%;margin-top:15px;padding:14px;border:0;
-  border-radius:11px;background:linear-gradient(100deg,#2588d9,#43b4ff);
+  width:100%;margin-top:15px;padding:14px;border:0;border-radius:11px;
+  background:linear-gradient(100deg,#2588d9,#43b4ff);
   color:#061626;font-weight:800;cursor:pointer;
 }
 .search:disabled{opacity:.5;cursor:default}
 .note{font-size:11px;color:var(--muted);line-height:1.5;margin-top:12px}
 .result-head{display:flex;align-items:center;justify-content:space-between}
 .result-head h2{font-size:15px;margin:0}
-.status{font-size:10px;color:var(--orange);border:1px solid #76572c;
-  background:#302619;padding:5px 8px;border-radius:20px}
+.status{
+  font-size:10px;color:var(--orange);border:1px solid #76572c;
+  background:#302619;padding:5px 8px;border-radius:20px;
+}
 .empty{text-align:center;padding:30px 12px;color:var(--muted)}
 .empty-icon{font-size:35px;margin-bottom:10px}
 .empty strong{display:block;color:var(--text);font-size:14px;margin-bottom:5px}
 .empty p{font-size:12px;margin:0;line-height:1.5}
 .diagnostic{font-size:12px;color:var(--muted);line-height:1.7}
 .log{
-  margin-top:10px;padding:11px;border-radius:10px;
-  background:#081523;border:1px solid #243b55;
-  min-height:65px;white-space:pre-wrap;overflow-wrap:anywhere;
-  font:11px/1.6 ui-monospace,monospace;color:#b9cce0;
+  margin-top:10px;padding:11px;border-radius:10px;background:#081523;
+  border:1px solid #243b55;min-height:65px;white-space:pre-wrap;
+  overflow-wrap:anywhere;font:11px/1.6 ui-monospace,monospace;color:#b9cce0;
 }
 .footer{text-align:center;color:#60758d;font-size:10px;margin-top:22px}
+.result-data{
+  margin-top:15px;padding:13px;background:#081523;
+  border:1px solid #263c56;border-radius:11px;font-size:13px;
+  line-height:1.8;overflow-wrap:anywhere;
+}
+.result-data strong{color:#fff}
 @media(max-width:520px){
  .app{padding:14px 11px 35px}
  h1{font-size:20px}
@@ -97,7 +92,6 @@ input:focus{border-color:var(--blue)}
 </head>
 <body>
 <div class="app">
-
 <header class="header">
   <div class="logo">✈</div>
   <div>
@@ -109,26 +103,21 @@ input:focus{border-color:var(--blue)}
 
 <section class="panel">
   <div class="section-title">ПОИСК РЕЙСА</div>
-
   <div class="tabs">
     <button class="tab active" id="departure">↗ Вылеты</button>
     <button class="tab" id="arrival">↙ Прилёты</button>
   </div>
-
   <div class="fields">
     <div>
       <label for="flight">НОМЕР РЕЙСА</label>
-      <input id="flight" placeholder="Например, SU 1234"
-             autocomplete="off">
+      <input id="flight" placeholder="Например, SU 1234" autocomplete="off">
     </div>
     <div>
       <label for="date">ДАТА РЕЙСА</label>
       <input id="date" type="date">
     </div>
   </div>
-
   <button class="search" id="search">НАЙТИ РЕЙС</button>
-
   <div class="note">
     Поиск выполняется только после нажатия кнопки.
     Автоматических запросов и фонового обновления нет.
@@ -140,36 +129,36 @@ input:focus{border-color:var(--blue)}
     <h2>ИНФОРМАЦИЯ О РЕЙСЕ</h2>
     <span class="status" id="resultStatus">ОЖИДАНИЕ</span>
   </div>
-
   <div class="empty" id="empty">
     <div class="empty-icon">⌁</div>
     <strong>Рейс пока не выбран</strong>
     <p>Введите номер рейса и дату.<br>
-    Результат появится здесь после подключения источника.</p>
+    Результат появится здесь после запроса к серверу.</p>
   </div>
   <div id="flightResult"></div>
 </section>
 
 <section class="panel">
   <div class="section-title">ДИАГНОСТИКА СОЕДИНЕНИЯ</div>
-  <div class="diagnostic">
+  <div class="diagnostic" id="diagnostic">
     Источник: пока не подключён<br>
-    Сервер: ожидает настройки Worker<br>
-    Последний запрос:
+    Сервер: проверка при поиске<br>
+    Последний запрос: отсутствует
   </div>
   <div class="log" id="log">Система запущена.
-Ожидание подключения сервера.</div>
+Ожидание запроса.</div>
 </section>
 
-<div class="footer">
-  RADAR PULKOVO · EXPERIMENTAL PROJECT
-</div>
+<div class="footer">RADAR PULKOVO · EXPERIMENTAL PROJECT</div>
 </div>
 
 <script>
 const $ = id => document.getElementById(id);
 
+const WORKER_URL = 'https://radar-pulkovo.evgeny55komolov.workers.dev';
+
 let direction = 'departure';
+let requestInProgress = false;
 
 const now = new Date();
 const localDate = new Date(
@@ -185,19 +174,35 @@ function setDirection(value) {
   direction = value;
   $('departure').classList.toggle('active',value === 'departure');
   $('arrival').classList.toggle('active',value === 'arrival');
-  addLog(value === 'departure'
-    ? 'Выбран режим вылетов.'
-    : 'Выбран режим прилётов.');
+  addLog(value === 'departure' ? 'Выбран режим вылетов.' : 'Выбран режим прилётов.');
 }
 
 function addLog(message) {
   const time = new Date().toLocaleTimeString('ru-RU');
-  $('log').textContent = '[' + time + '] ' + message +
-    '\n' + $('log').textContent;
+  $('log').textContent = '[' + time + '] ' + message + '\n' + $('log').textContent;
+}
+
+function showResult(title, message) {
+  $('empty').style.display = 'none';
+  $('flightResult').innerHTML = '';
+
+  const box = document.createElement('div');
+  box.className = 'result-data';
+
+  const heading = document.createElement('strong');
+  heading.textContent = title;
+
+  const paragraph = document.createElement('div');
+  paragraph.textContent = message;
+
+  box.append(heading, paragraph);
+  $('flightResult').append(box);
 }
 
 $('search').onclick = async () => {
-  const flight = $('flight').value.trim().toUpperCase();
+  if (requestInProgress) return;
+
+  const flight = $('flight').value.trim().toUpperCase().replace(/\s+/g, '');
   const date = $('date').value;
 
   if (!flight) {
@@ -212,22 +217,73 @@ $('search').onclick = async () => {
     return;
   }
 
+  requestInProgress = true;
   $('search').disabled = true;
-  $('search').textContent = 'ПОДГОТОВКА ЗАПРОСА...';
-  $('resultStatus').textContent = 'ПОДГОТОВКА';
+  $('search').textContent = 'ОТПРАВКА ЗАПРОСА...';
+  $('resultStatus').textContent = 'ЗАПРОС';
+  $('flightResult').innerHTML = '';
   $('empty').style.display = 'block';
-  $('empty').querySelector('strong').textContent =
-    'Источник данных не подключён';
-  $('empty').querySelector('p').textContent =
-    'Поисковый интерфейс готов. Следующий этап — подключение сервера.';
+  $('empty').querySelector('strong').textContent = 'Связываемся с сервером...';
+  $('empty').querySelector('p').textContent = 'Ожидайте ответ.';
 
-  addLog('Проверка: ' + flight + ', дата ' + date +
-    ', режим ' + direction + '.');
-  addLog('Запрос к источнику пока не отправлен: Worker ещё не настроен.');
+  const started = performance.now();
+  const endpoint = WORKER_URL + '/search?flight=' +
+    encodeURIComponent(flight) + '&date=' + encodeURIComponent(date) +
+    '&direction=' + encodeURIComponent(direction);
 
-  $('resultStatus').textContent = 'ОЖИДАНИЕ';
-  $('search').disabled = false;
-  $('search').textContent = 'НАЙТИ РЕЙС';
+  addLog('Отправка запроса: ' + flight + ', дата ' + date + '.');
+  addLog('Адрес: ' + endpoint);
+
+  try {
+    const response = await fetch(endpoint, {
+      method: 'GET',
+      cache: 'no-store'
+    });
+
+    const duration = Math.round(performance.now() - started);
+    const data = await response.json();
+
+    $('diagnostic').innerHTML =
+      'Источник: пока не подключён<br>' +
+      'Сервер: Cloudflare Worker<br>' +
+      'HTTP-статус: ' + response.status + '<br>' +
+      'Время ответа: ' + duration + ' мс<br>' +
+      'Последний запрос: ' + new Date().toLocaleString('ru-RU');
+
+    addLog('Ответ сервера: HTTP ' + response.status + ', ' + duration + ' мс.');
+
+    if (!response.ok) {
+      throw new Error('HTTP ' + response.status);
+    }
+
+    if (data.status === 'not_connected') {
+      $('resultStatus').textContent = 'СЕРВЕР ОТВЕТИЛ';
+      showResult(
+        'Запрос принят сервером',
+        'Рейс: ' + (data.flight || flight) +
+        '\nДата: ' + (data.date || date) +
+        '\n\n' + data.message
+      );
+      addLog('Worker доступен. Источник авиационных данных ещё не подключён.');
+    } else {
+      $('resultStatus').textContent = 'ОТВЕТ ПОЛУЧЕН';
+      showResult('Ответ сервера', JSON.stringify(data, null, 2));
+      addLog('Получен ответ от Worker.');
+    }
+
+  } catch (error) {
+    $('resultStatus').textContent = 'ОШИБКА';
+    showResult('Не удалось получить ответ', error.message || 'Ошибка соединения');
+    addLog('Ошибка запроса: ' + (error.message || 'неизвестная ошибка'));
+    $('diagnostic').innerHTML =
+      'Источник: пока не подключён<br>' +
+      'Сервер: ошибка соединения<br>' +
+      'Последний запрос: ' + new Date().toLocaleString('ru-RU');
+  } finally {
+    requestInProgress = false;
+    $('search').disabled = false;
+    $('search').textContent = 'НАЙТИ РЕЙС';
+  }
 };
 
 addLog('Интерфейс успешно загружен.');
