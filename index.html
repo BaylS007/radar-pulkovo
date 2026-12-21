@@ -1,1 +1,236 @@
 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07111f">
+<title>Радар Пулково</title>
+<style>
+:root {
+  --bg:#07111f;
+  --panel:#101e30;
+  --panel2:#14253a;
+  --line:#263c56;
+  --text:#edf5ff;
+  --muted:#91a5bd;
+  --blue:#39a4ff;
+  --green:#35d5a0;
+  --orange:#ffb65c;
+  --red:#ff6677;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  background:radial-gradient(ellipse at 50% -20%,#193b60 0%,var(--bg) 65%);
+  color:var(--text);
+  font-family:system-ui,-apple-system,Arial,sans-serif;
+}
+button,input{font:inherit}
+.app{max-width:950px;margin:auto;padding:20px 15px 50px}
+.header{display:flex;align-items:center;gap:13px;margin:10px 0 25px}
+.logo{
+  width:49px;height:49px;border-radius:15px;
+  display:grid;place-items:center;font-size:27px;
+  background:linear-gradient(145deg,#1d4e7c,#10243c);
+  border:1px solid #37618a;
+}
+h1{font-size:23px;margin:0;letter-spacing:.3px}
+.subtitle{font-size:12px;color:var(--muted);margin-top:3px}
+.badge{
+  margin-left:auto;border:1px solid #76572c;color:var(--orange);
+  background:#332719;padding:6px 9px;border-radius:20px;font-size:10px;
+}
+.panel{
+  background:linear-gradient(145deg,#122238,#0e1a2a);
+  border:1px solid var(--line);border-radius:17px;
+  padding:17px;margin-bottom:15px;
+  box-shadow:0 12px 30px #0003;
+}
+.section-title{font-size:14px;font-weight:700;margin-bottom:15px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:17px}
+.tab{
+  padding:12px;border-radius:11px;border:1px solid var(--line);
+  background:#0a1726;color:var(--muted);font-weight:650;cursor:pointer;
+}
+.tab.active{background:#123b60;border-color:#368bd0;color:#fff}
+label{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+input{
+  width:100%;padding:13px;border-radius:11px;
+  background:#081523;border:1px solid #304762;
+  color:var(--text);outline:none;
+}
+input:focus{border-color:var(--blue)}
+.search{
+  width:100%;margin-top:15px;padding:14px;border:0;
+  border-radius:11px;background:linear-gradient(100deg,#2588d9,#43b4ff);
+  color:#061626;font-weight:800;cursor:pointer;
+}
+.search:disabled{opacity:.5;cursor:default}
+.note{font-size:11px;color:var(--muted);line-height:1.5;margin-top:12px}
+.result-head{display:flex;align-items:center;justify-content:space-between}
+.result-head h2{font-size:15px;margin:0}
+.status{font-size:10px;color:var(--orange);border:1px solid #76572c;
+  background:#302619;padding:5px 8px;border-radius:20px}
+.empty{text-align:center;padding:30px 12px;color:var(--muted)}
+.empty-icon{font-size:35px;margin-bottom:10px}
+.empty strong{display:block;color:var(--text);font-size:14px;margin-bottom:5px}
+.empty p{font-size:12px;margin:0;line-height:1.5}
+.diagnostic{font-size:12px;color:var(--muted);line-height:1.7}
+.log{
+  margin-top:10px;padding:11px;border-radius:10px;
+  background:#081523;border:1px solid #243b55;
+  min-height:65px;white-space:pre-wrap;overflow-wrap:anywhere;
+  font:11px/1.6 ui-monospace,monospace;color:#b9cce0;
+}
+.footer{text-align:center;color:#60758d;font-size:10px;margin-top:22px}
+@media(max-width:520px){
+ .app{padding:14px 11px 35px}
+ h1{font-size:20px}
+ .panel{padding:14px}
+ .fields{grid-template-columns:1fr}
+ .badge{font-size:9px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header class="header">
+  <div class="logo">✈</div>
+  <div>
+    <h1>РАДАР ПУЛКОВО</h1>
+    <div class="subtitle">AVIATION TRACKING EXPERIMENT</div>
+  </div>
+  <div class="badge">TEST VERSION</div>
+</header>
+
+<section class="panel">
+  <div class="section-title">ПОИСК РЕЙСА</div>
+
+  <div class="tabs">
+    <button class="tab active" id="departure">↗ Вылеты</button>
+    <button class="tab" id="arrival">↙ Прилёты</button>
+  </div>
+
+  <div class="fields">
+    <div>
+      <label for="flight">НОМЕР РЕЙСА</label>
+      <input id="flight" placeholder="Например, SU 1234"
+             autocomplete="off">
+    </div>
+    <div>
+      <label for="date">ДАТА РЕЙСА</label>
+      <input id="date" type="date">
+    </div>
+  </div>
+
+  <button class="search" id="search">НАЙТИ РЕЙС</button>
+
+  <div class="note">
+    Поиск выполняется только после нажатия кнопки.
+    Автоматических запросов и фонового обновления нет.
+  </div>
+</section>
+
+<section class="panel">
+  <div class="result-head">
+    <h2>ИНФОРМАЦИЯ О РЕЙСЕ</h2>
+    <span class="status" id="resultStatus">ОЖИДАНИЕ</span>
+  </div>
+
+  <div class="empty" id="empty">
+    <div class="empty-icon">⌁</div>
+    <strong>Рейс пока не выбран</strong>
+    <p>Введите номер рейса и дату.<br>
+    Результат появится здесь после подключения источника.</p>
+  </div>
+  <div id="flightResult"></div>
+</section>
+
+<section class="panel">
+  <div class="section-title">ДИАГНОСТИКА СОЕДИНЕНИЯ</div>
+  <div class="diagnostic">
+    Источник: пока не подключён<br>
+    Сервер: ожидает настройки Worker<br>
+    Последний запрос:
+  </div>
+  <div class="log" id="log">Система запущена.
+Ожидание подключения сервера.</div>
+</section>
+
+<div class="footer">
+  RADAR PULKOVO · EXPERIMENTAL PROJECT
+</div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let direction = 'departure';
+
+const now = new Date();
+const localDate = new Date(
+  now.getTime() - now.getTimezoneOffset() * 60000
+).toISOString().slice(0,10);
+
+$('date').value = localDate;
+
+$('departure').onclick = () => setDirection('departure');
+$('arrival').onclick = () => setDirection('arrival');
+
+function setDirection(value) {
+  direction = value;
+  $('departure').classList.toggle('active',value === 'departure');
+  $('arrival').classList.toggle('active',value === 'arrival');
+  addLog(value === 'departure'
+    ? 'Выбран режим вылетов.'
+    : 'Выбран режим прилётов.');
+}
+
+function addLog(message) {
+  const time = new Date().toLocaleTimeString('ru-RU');
+  $('log').textContent = '[' + time + '] ' + message +
+    '\n' + $('log').textContent;
+}
+
+$('search').onclick = async () => {
+  const flight = $('flight').value.trim().toUpperCase();
+  const date = $('date').value;
+
+  if (!flight) {
+    $('flight').focus();
+    addLog('Ошибка: не указан номер рейса.');
+    return;
+  }
+
+  if (!date) {
+    $('date').focus();
+    addLog('Ошибка: не выбрана дата.');
+    return;
+  }
+
+  $('search').disabled = true;
+  $('search').textContent = 'ПОДГОТОВКА ЗАПРОСА...';
+  $('resultStatus').textContent = 'ПОДГОТОВКА';
+  $('empty').style.display = 'block';
+  $('empty').querySelector('strong').textContent =
+    'Источник данных не подключён';
+  $('empty').querySelector('p').textContent =
+    'Поисковый интерфейс готов. Следующий этап — подключение сервера.';
+
+  addLog('Проверка: ' + flight + ', дата ' + date +
+    ', режим ' + direction + '.');
+  addLog('Запрос к источнику пока не отправлен: Worker ещё не настроен.');
+
+  $('resultStatus').textContent = 'ОЖИДАНИЕ';
+  $('search').disabled = false;
+  $('search').textContent = 'НАЙТИ РЕЙС';
+};
+
+addLog('Интерфейс успешно загружен.');
+</script>
+</body>
+</html>
