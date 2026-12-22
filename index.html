@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#07111f">
 <title>Радар Пулково</title>
+
 <style>
 :root {
   --bg:#07111f;--panel:#101e30;--panel2:#14253a;
@@ -75,12 +76,36 @@ input:focus{border-color:var(--blue)}
   overflow-wrap:anywhere;font:11px/1.6 ui-monospace,monospace;color:#b9cce0;
 }
 .footer{text-align:center;color:#60758d;font-size:10px;margin-top:22px}
-.result-data{
-  margin-top:15px;padding:13px;background:#081523;
-  border:1px solid #263c56;border-radius:11px;font-size:13px;
-  line-height:1.8;overflow-wrap:anywhere;
+
+/* Карточка рейса */
+.flight-card{margin-top:16px}
+.flight-top{
+  display:flex;justify-content:space-between;align-items:flex-start;
+  gap:12px;padding:17px;background:linear-gradient(130deg,#163957,#10243a);
+  border:1px solid #315575;border-radius:14px
 }
-.result-data strong{color:#fff}
+.flight-number{font-size:27px;font-weight:850;letter-spacing:.5px}
+.flight-airline{font-size:12px;color:#a9c1d9;margin-top:4px}
+.flight-status{
+  font-size:11px;color:#35d5a0;background:#12392f;
+  border:1px solid #28644f;padding:6px 9px;border-radius:20px;
+  white-space:nowrap
+}
+.flight-route{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.route-item,.info-item{
+  background:#0a1929;border:1px solid #263c56;
+  border-radius:11px;padding:13px
+}
+.route-label,.info-label{
+  font-size:10px;color:#91a5bd;letter-spacing:.5px;margin-bottom:6px
+}
+.route-value{font-size:18px;font-weight:750}
+.route-code{font-size:11px;color:#91a5bd;margin-top:3px}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.info-value{font-size:14px;font-weight:700;overflow-wrap:anywhere}
+.info-section{font-size:12px;font-weight:750;color:#91a5bd;margin:17px 0 9px}
+.flight-note{font-size:11px;color:#91a5bd;margin-top:12px;line-height:1.5}
+
 @media(max-width:520px){
  .app{padding:14px 11px 35px}
  h1{font-size:20px}
@@ -88,10 +113,17 @@ input:focus{border-color:var(--blue)}
  .fields{grid-template-columns:1fr}
  .badge{font-size:9px}
 }
+@media(max-width:380px){
+ .flight-number{font-size:23px}
+ .flight-top{padding:13px}
+ .info-item,.route-item{padding:10px}
+}
 </style>
 </head>
+
 <body>
 <div class="app">
+
 <header class="header">
   <div class="logo">✈</div>
   <div>
@@ -103,10 +135,12 @@ input:focus{border-color:var(--blue)}
 
 <section class="panel">
   <div class="section-title">ПОИСК РЕЙСА</div>
+
   <div class="tabs">
     <button class="tab active" id="departure">↗ Вылеты</button>
     <button class="tab" id="arrival">↙ Прилёты</button>
   </div>
+
   <div class="fields">
     <div>
       <label for="flight">НОМЕР РЕЙСА</label>
@@ -117,7 +151,9 @@ input:focus{border-color:var(--blue)}
       <input id="date" type="date">
     </div>
   </div>
+
   <button class="search" id="search">НАЙТИ РЕЙС</button>
+
   <div class="note">
     Поиск выполняется только после нажатия кнопки.
     Автоматических запросов и фонового обновления нет.
@@ -129,22 +165,26 @@ input:focus{border-color:var(--blue)}
     <h2>ИНФОРМАЦИЯ О РЕЙСЕ</h2>
     <span class="status" id="resultStatus">ОЖИДАНИЕ</span>
   </div>
+
   <div class="empty" id="empty">
     <div class="empty-icon">⌁</div>
     <strong>Рейс пока не выбран</strong>
     <p>Введите номер рейса и дату.<br>
     Результат появится здесь после запроса к серверу.</p>
   </div>
+
   <div id="flightResult"></div>
 </section>
 
 <section class="panel">
   <div class="section-title">ДИАГНОСТИКА СОЕДИНЕНИЯ</div>
+
   <div class="diagnostic" id="diagnostic">
     Источник: пока не подключён<br>
     Сервер: проверка при поиске<br>
     Последний запрос: отсутствует
   </div>
+
   <div class="log" id="log">Система запущена.
 Ожидание запроса.</div>
 </section>
@@ -174,12 +214,16 @@ function setDirection(value) {
   direction = value;
   $('departure').classList.toggle('active',value === 'departure');
   $('arrival').classList.toggle('active',value === 'arrival');
-  addLog(value === 'departure' ? 'Выбран режим вылетов.' : 'Выбран режим прилётов.');
+
+  addLog(value === 'departure'
+    ? 'Выбран режим вылетов.'
+    : 'Выбран режим прилётов.');
 }
 
 function addLog(message) {
   const time = new Date().toLocaleTimeString('ru-RU');
-  $('log').textContent = '[' + time + '] ' + message + '\n' + $('log').textContent;
+  $('log').textContent =
+    '[' + time + '] ' + message + '\n' + $('log').textContent;
 }
 
 function showResult(title, message) {
@@ -193,10 +237,153 @@ function showResult(title, message) {
   heading.textContent = title;
 
   const paragraph = document.createElement('div');
+  paragraph.style.whiteSpace = 'pre-wrap';
   paragraph.textContent = message;
 
   box.append(heading, paragraph);
   $('flightResult').append(box);
+}
+
+function formatTime(value) {
+  if (!value) return '—';
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return '—';
+
+  return date.toLocaleTimeString('ru-RU', {
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'Europe/Moscow'
+  });
+}
+
+function renderFlight(data) {
+  $('empty').style.display = 'none';
+  $('flightResult').innerHTML = '';
+
+  const card = document.createElement('div');
+  card.className = 'flight-card';
+
+  function element(tag, className, value, parent) {
+    const el = document.createElement(tag);
+    el.className = className;
+    el.textContent = value ?? '—';
+    parent.append(el);
+    return el;
+  }
+
+  function info(label, value, parent) {
+    const item = document.createElement('div');
+    item.className = 'info-item';
+
+    element('div', 'info-label', label, item);
+    element('div', 'info-value', value || '—', item);
+
+    parent.append(item);
+  }
+
+  const top = document.createElement('div');
+  top.className = 'flight-top';
+
+  const identity = document.createElement('div');
+
+  element('div', 'flight-number', data.flight || 'Рейс', identity);
+
+  element(
+    'div',
+    'flight-airline',
+    [data.airline, data.aircraft].filter(Boolean).join(' · ') || '—',
+    identity
+  );
+
+  const statusText = typeof data.status_ru === 'string'
+    ? data.status_ru
+    : '';
+
+  element(
+    'div',
+    'flight-status',
+    statusText || 'Статус не указан',
+    top
+  );
+
+  top.prepend(identity);
+  card.append(top);
+
+  const route = document.createElement('div');
+  route.className = 'flight-route';
+
+  const routeItem = document.createElement('div');
+  routeItem.className = 'route-item';
+
+  element(
+    'div',
+    'route-label',
+    direction === 'departure'
+      ? 'ПУНКТ НАЗНАЧЕНИЯ'
+      : 'ПУНКТ ОТПРАВЛЕНИЯ',
+    routeItem
+  );
+
+  element(
+    'div',
+    'route-value',
+    data.city || 'Не указан',
+    routeItem
+  );
+
+  element(
+    'div',
+    'route-code',
+    data.city_code || '',
+    routeItem
+  );
+
+  route.append(routeItem);
+
+  const terminal = document.createElement('div');
+  terminal.className = 'route-item';
+
+  element('div', 'route-label', 'ТЕРМИНАЛ', terminal);
+  element('div', 'route-value', data.terminal || '—', terminal);
+
+  route.append(terminal);
+  card.append(route);
+
+  element('div', 'info-section', 'РАСПИСАНИЕ', card);
+
+  const times = document.createElement('div');
+  times.className = 'info-grid';
+
+  info('ПЛАНОВОЕ ВРЕМЯ', formatTime(data.scheduled), times);
+  info('РАСЧЁТНОЕ ВРЕМЯ', formatTime(data.estimated), times);
+  info('ФАКТИЧЕСКОЕ ВРЕМЯ', formatTime(data.actual), times);
+
+  card.append(times);
+
+  element('div', 'info-section', 'ДЕТАЛИ РЕЙСА', card);
+
+  const details = document.createElement('div');
+  details.className = 'info-grid';
+
+  info('СТОЙКИ РЕГИСТРАЦИИ', data.counters, details);
+  info('ВЫХОД НА ПОСАДКУ', data.gate, details);
+  info('БОРТОВОЙ НОМЕР', data.registration, details);
+  info('ЛЕНТА БАГАЖА', data.baggage, details);
+
+  card.append(details);
+
+  const note = document.createElement('div');
+  note.className = 'flight-note';
+
+  note.textContent =
+    'Информация получена из источника данных Пулково. ' +
+    'Отсутствующие сведения пока не опубликованы или не предоставлены источником.';
+
+  card.append(note);
+
+  $('flightResult').append(card);
 }
 
 $('search').onclick = async () => {
@@ -221,12 +408,15 @@ $('search').onclick = async () => {
   $('search').disabled = true;
   $('search').textContent = 'ОТПРАВКА ЗАПРОСА...';
   $('resultStatus').textContent = 'ЗАПРОС';
+
   $('flightResult').innerHTML = '';
   $('empty').style.display = 'block';
-  $('empty').querySelector('strong').textContent = 'Связываемся с сервером...';
+  $('empty').querySelector('strong').textContent =
+    'Связываемся с сервером...';
   $('empty').querySelector('p').textContent = 'Ожидайте ответ.';
 
   const started = performance.now();
+
   const endpoint = WORKER_URL + '/search?flight=' +
     encodeURIComponent(flight) + '&date=' + encodeURIComponent(date) +
     '&direction=' + encodeURIComponent(direction);
@@ -244,41 +434,75 @@ $('search').onclick = async () => {
     const data = await response.json();
 
     $('diagnostic').innerHTML =
-      'Источник: пока не подключён<br>' +
-      'Сервер: Cloudflare Worker<br>' +
+      'Источник: API аэропорта Пулково<br>' +
+      'Сервер: локальный Python-сервер<br>' +
       'HTTP-статус: ' + response.status + '<br>' +
       'Время ответа: ' + duration + ' мс<br>' +
       'Последний запрос: ' + new Date().toLocaleString('ru-RU');
 
-    addLog('Ответ сервера: HTTP ' + response.status + ', ' + duration + ' мс.');
+    addLog(
+      'Ответ сервера: HTTP ' + response.status + ', ' + duration + ' мс.'
+    );
 
     if (!response.ok) {
-      throw new Error('HTTP ' + response.status);
+      throw new Error(data.message || 'HTTP ' + response.status);
     }
 
     if (data.status === 'not_connected') {
       $('resultStatus').textContent = 'СЕРВЕР ОТВЕТИЛ';
+
       showResult(
         'Запрос принят сервером',
         'Рейс: ' + (data.flight || flight) +
         '\nДата: ' + (data.date || date) +
-        '\n\n' + data.message
+        '\n\n' + (data.message || '')
       );
-      addLog('Worker доступен. Источник авиационных данных ещё не подключён.');
+
+      addLog('Источник авиационных данных ещё не подключён.');
+
+    } else if (data.status === 'ok') {
+      $('resultStatus').textContent = 'РЕЙС НАЙДЕН';
+
+      renderFlight(data);
+
+      addLog('Получены данные рейса: ' + (data.flight || flight));
+
+    } else if (data.status === 'not_found') {
+      $('resultStatus').textContent = 'НЕ НАЙДЕН';
+
+      showResult(
+        'Рейс не найден',
+        'Проверьте номер рейса и дату.'
+      );
+
+      addLog('Рейс не найден в источнике.');
+
     } else {
       $('resultStatus').textContent = 'ОТВЕТ ПОЛУЧЕН';
-      showResult('Ответ сервера', JSON.stringify(data, null, 2));
-      addLog('Получен ответ от Worker.');
+
+      showResult(
+        'Ответ сервера',
+        JSON.stringify(data, null, 2)
+      );
+
+      addLog('Получен ответ от сервера.');
     }
 
   } catch (error) {
     $('resultStatus').textContent = 'ОШИБКА';
-    showResult('Не удалось получить ответ', error.message || 'Ошибка соединения');
+
+    showResult(
+      'Не удалось получить ответ',
+      error.message || 'Ошибка соединения'
+    );
+
     addLog('Ошибка запроса: ' + (error.message || 'неизвестная ошибка'));
+
     $('diagnostic').innerHTML =
-      'Источник: пока не подключён<br>' +
+      'Источник: API аэропорта Пулково<br>' +
       'Сервер: ошибка соединения<br>' +
       'Последний запрос: ' + new Date().toLocaleString('ru-RU');
+
   } finally {
     requestInProgress = false;
     $('search').disabled = false;
