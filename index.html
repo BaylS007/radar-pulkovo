@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -195,9 +194,12 @@ input:focus{border-color:var(--blue)}
 <script>
 const $ = id => document.getElementById(id);
 
-const WORKER_URL = 'https://radar-pulkovo.evgeny55komolov.workers.dev';
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxVN6DBv3c1i1GkH1MbQQsSBxq1DOA9QYa-ukcYvzGjLNXQOLFA-GI5-IXxPotURWzr/exec';
+
 let direction = 'departure';
 let requestInProgress = false;
+let activeJsonpScript = null;
+let jsonpTimer = null;
 
 const now = new Date();
 const localDate = new Date(
@@ -211,8 +213,8 @@ $('arrival').onclick = () => setDirection('arrival');
 
 function setDirection(value) {
   direction = value;
-  $('departure').classList.toggle('active',value === 'departure');
-  $('arrival').classList.toggle('active',value === 'arrival');
+  $('departure').classList.toggle('active', value === 'departure');
+  $('arrival').classList.toggle('active', value === 'arrival');
 
   addLog(value === 'departure'
     ? 'Выбран режим вылетов.'
@@ -247,13 +249,89 @@ function formatTime(value) {
   if (!value) return '—';
 
   const date = new Date(value);
-
   if (Number.isNaN(date.getTime())) return '—';
 
   return date.toLocaleTimeString('ru-RU', {
     hour: '2-digit',
     minute: '2-digit',
     timeZone: 'Europe/Moscow'
+  });
+}
+
+/*
+ * JSONP-запрос к Google Apps Script.
+ * Скрипт должен вернуть вызов callback-функции с JSON-объектом.
+ */
+function requestJsonp(query, date, flightDirection) {
+  return new Promise((resolve, reject) => {
+    const callbackName = 'radarPulkovoCallback';
+
+    // Защита от случайного параллельного JSONP-запроса.
+    if (activeJsonpScript) {
+      activeJsonpScript.remove();
+      activeJsonpScript = null;
+    }
+    if (jsonpTimer) {
+      clearTimeout(jsonpTimer);
+      jsonpTimer = null;
+    }
+
+    let completed = false;
+    const script = document.createElement('script');
+    activeJsonpScript = script;
+
+    function cleanup() {
+      if (completed) return;
+      completed = true;
+
+      if (jsonpTimer) {
+        clearTimeout(jsonpTimer);
+        jsonpTimer = null;
+      }
+
+      script.onerror = null;
+      script.remove();
+
+      if (activeJsonpScript === script) {
+        activeJsonpScript = null;
+      }
+
+      // Удаляем глобальный callback после завершения запроса.
+      try {
+        delete window[callbackName];
+      } catch (_) {
+        window[callbackName] = undefined;
+      }
+    }
+
+    window[callbackName] = function(data) {
+      if (completed) return;
+      cleanup();
+      resolve(data);
+    };
+
+    script.onerror = function() {
+      if (completed) return;
+      cleanup();
+      reject(new Error('Не удалось загрузить ответ Google Apps Script. Проверьте доступность веб-приложения.'));
+    };
+
+    const params = new URLSearchParams({
+      query: query,
+      date: date,
+      direction: flightDirection,
+      callback: callbackName
+    });
+
+    script.src = APPS_SCRIPT_URL + '?' + params.toString();
+
+    jsonpTimer = setTimeout(() => {
+      if (completed) return;
+      cleanup();
+      reject(new Error('Истекло время ожидания ответа Google Apps Script (25 секунд).'));
+    }, 25000);
+
+    document.head.appendChild(script);
   });
 }
 
@@ -411,97 +489,78 @@ $('search').onclick = async () => {
   $('flightResult').innerHTML = '';
   $('empty').style.display = 'block';
   $('empty').querySelector('strong').textContent =
-    'Связываемся с сервером...';
+    'Связываемся с Google Apps Script...';
   $('empty').querySelector('p').textContent = 'Ожидайте ответ.';
 
   const started = performance.now();
 
-  const endpoint = WORKER_URL + '/search?flight=' +
-    encodeURIComponent(flight) + '&date=' + encodeURIComponent(date) +
-    '&direction=' + encodeURIComponent(direction);
-
   addLog('Отправка запроса: ' + flight + ', дата ' + date + '.');
-  addLog('Адрес: ' + endpoint);
+  addLog('Источник: Google Apps Script через JSONP.');
 
   try {
-    const response = await fetch(endpoint, {
-      method: 'GET',
-      cache: 'no-store'
-    });
-
+    const data = await requestJsonp(flight, date, direction);
     const duration = Math.round(performance.now() - started);
-    const data = await response.json();
 
     $('diagnostic').innerHTML =
       'Источник: API аэропорта Пулково<br>' +
-      'Сервер: локальный Python-сервер<br>' +
-      'HTTP-статус: ' + response.status + '<br>' +
+      'Сервер: Google Apps Script<br>' +
+      'Метод: JSONP<br>' +
       'Время ответа: ' + duration + ' мс<br>' +
       'Последний запрос: ' + new Date().toLocaleString('ru-RU');
 
-    addLog(
-      'Ответ сервера: HTTP ' + response.status + ', ' + duration + ' мс.'
-    );
+    addLog('Google Apps Script ответил за ' + duration + ' мс.');
 
-    if (!response.ok) {
-      throw new Error(data.message || 'HTTP ' + response.status);
+    if (!data || typeof data !== 'object') {
+      throw new Error('Сервер вернул пустой или некорректный ответ.');
     }
 
-    if (data.status === 'not_connected') {
-      $('resultStatus').textContent = 'СЕРВЕР ОТВЕТИЛ';
+    if (data.status === 'ok') {
+      const results = Array.isArray(data.results) ? data.results : [];
+      const flightData = results.length ? results[0] : data;
 
-      showResult(
-        'Запрос принят сервером',
-        'Рейс: ' + (data.flight || flight) +
-        '\nДата: ' + (data.date || date) +
-        '\n\n' + (data.message || '')
-      );
-
-      addLog('Источник авиационных данных ещё не подключён.');
-
-    } else if (data.status === 'ok') {
       $('resultStatus').textContent = 'РЕЙС НАЙДЕН';
-
-      renderFlight(data);
-
-      addLog('Получены данные рейса: ' + (data.flight || flight));
-
+      renderFlight(flightData);
+      addLog('Получены данные рейса: ' + (flightData.flight || flight));
     } else if (data.status === 'not_found') {
       $('resultStatus').textContent = 'НЕ НАЙДЕН';
-
       showResult(
         'Рейс не найден',
-        'Проверьте номер рейса и дату.'
+        data.message || 'Проверьте номер рейса и дату.'
       );
-
       addLog('Рейс не найден в источнике.');
-
+    } else if (
+      data.status === 'partial_error' ||
+      data.status === 'fetch_error' ||
+      data.status === 'error'
+    ) {
+      $('resultStatus').textContent = 'ОШИБКА ИСТОЧНИКА';
+      showResult(
+        'Источник вернул ошибку',
+        data.message || data.error || JSON.stringify(data, null, 2)
+      );
+      addLog('Ошибка источника: ' + (data.message || data.error || data.status));
     } else {
       $('resultStatus').textContent = 'ОТВЕТ ПОЛУЧЕН';
-
       showResult(
         'Ответ сервера',
-        JSON.stringify(data, null, 2)
+        data.message || data.error || JSON.stringify(data, null, 2)
       );
-
-      addLog('Получен ответ от сервера.');
+      addLog('Получен ответ со статусом: ' + (data.status || 'не указан'));
     }
-
   } catch (error) {
     $('resultStatus').textContent = 'ОШИБКА';
-
     showResult(
       'Не удалось получить ответ',
       error.message || 'Ошибка соединения'
     );
-
     addLog('Ошибка запроса: ' + (error.message || 'неизвестная ошибка'));
 
     $('diagnostic').innerHTML =
       'Источник: API аэропорта Пулково<br>' +
-      'Сервер: ошибка соединения<br>' +
+      'Сервер: Google Apps Script<br>' +
+      'Метод: JSONP<br>' +
+      'Состояние: ошибка соединения<br>' +
       'Последний запрос: ' + new Date().toLocaleString('ru-RU');
-
   } finally {
     requestInProgress = false;
     $('search').disabled = false;
